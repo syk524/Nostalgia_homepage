@@ -11,7 +11,7 @@ import { TableRow } from '@tiptap/extension-table-row'
 import { TableHeader } from '@tiptap/extension-table-header'
 import { TableCell } from '@tiptap/extension-table-cell'
 import Image from '@tiptap/extension-image'
-import { Bold, Italic, Heading1, Heading2, List, ListOrdered, Minus, Image as ImageIcon, Users, Star } from 'lucide-react'
+import { Bold, Italic, Heading1, Heading2, List, ListOrdered, Minus, Image as ImageIcon, Link2, Users, Star } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { uploadImage } from '@/lib/upload'
 
@@ -259,6 +259,18 @@ const TrpgMessage = Node.create({
               spacer.remove()
             })
 
+            // Roll20 centers desc/emote messages via its own external
+            // stylesheet, not an inline style — so a raw paste usually
+            // arrives with no text-align at all, and TrpgMessage's `align`
+            // attribute (which only reads el.style.textAlign) came out
+            // null. Reported directly as scene images in a desc message
+            // pasting left-aligned even though Roll20 shows them centered.
+            // Only filled in when the source didn't specify one itself.
+            root.querySelectorAll('div.message.desc, div.message.emote').forEach(message => {
+              const el = message as HTMLElement
+              if (!el.style.textAlign) el.style.textAlign = 'center'
+            })
+
             root.querySelectorAll('a, span').forEach(bar => {
               const style = bar.getAttribute('style') || ''
               if (!/background-color:\s*black/i.test(style)) return
@@ -378,7 +390,21 @@ const TrpgMessage = Node.create({
               const img = doc.createElement('img')
               img.setAttribute('src', url)
               img.className = 'trpg-content-image'
-              el.replaceWith(img)
+              // The background-image <a> is usually a real link too (e.g.
+              // a YouTube BGM link on a scene illustration) — replacing it
+              // with a bare <img> silently dropped that href, reported
+              // directly. Wrapped in a plain <a href> (no style, so
+              // RawSpanStyle doesn't also claim it) so StarterKit's Link
+              // mark picks it up on the image node.
+              const href = el.tagName === 'A' ? el.getAttribute('href')?.trim() : null
+              if (href) {
+                const link = doc.createElement('a')
+                link.setAttribute('href', href)
+                link.appendChild(img)
+                el.replaceWith(link)
+              } else {
+                el.replaceWith(img)
+              }
             })
 
             // Roll20 pads real vertical space around a scene-divider image
@@ -686,7 +712,11 @@ function TrpgImageView({ node, editor, getPos }: NodeViewProps) {
 }
 
 export const TRPG_EXTENSIONS = [
-  StarterKit,
+  // openOnClick off — clicking a linked image or text while editing
+  // should select it (to change or remove the link), not navigate away
+  // mid-edit. The read-only detail page renders plain HTML, so links
+  // there still open normally (in a new tab, Link's default target).
+  StarterKit.configure({ link: { openOnClick: false } }),
   TextStyle,
   Color,
   TableWithStyle.configure({ resizable: false }),
@@ -975,6 +1005,20 @@ function Toolbar({ editor }: { editor: Editor }) {
       </ToolbarButton>
       <ToolbarButton label="Divider" active={false} onClick={() => editor.chain().focus().setHorizontalRule().run()}>
         <Minus size={13} />
+      </ToolbarButton>
+      {/* Select text or click an image first, then add/edit its link.
+          Pre-fills the current href so an existing link can be edited;
+          clearing the prompt removes it. extendMarkRange so a bare cursor
+          inside an existing link still edits the whole link. */}
+      <ToolbarButton label="Link" active={editor.isActive('link')} onClick={() => {
+        const current = editor.getAttributes('link').href as string | undefined
+        const url = window.prompt('Link URL (leave empty to remove)', current ?? 'https://')
+        if (url === null) return
+        const chain = editor.chain().focus().extendMarkRange('link')
+        if (url.trim() === '' || url.trim() === 'https://') chain.unsetLink().run()
+        else chain.setLink({ href: url.trim() }).run()
+      }}>
+        <Link2 size={13} />
       </ToolbarButton>
       {/* Two jobs behind one button, told apart by whether the cursor is
           currently sitting on an existing image: click an image first and

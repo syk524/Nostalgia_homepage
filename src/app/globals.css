@@ -1310,6 +1310,22 @@ input[type="color"]::-moz-color-swatch {
    <img> in trpg-session-editor.tsx) wins per-property over this where it
    specifies one, so an avatar renders at its own real declared size
    rather than a size we guessed. */
+/* Centered messages (Roll20 desc/emote, see TrpgMessage's `align`) —
+   the rule above makes every image display: block, which ignores the
+   message's own text-align, so images in a centered message still sat
+   flush left on the detail page. Auto side margins center a block image
+   the same way text-align centers inline content. */
+.trpg-content [style*="text-align: center"] img:not(.trpg-avatar) {
+  @apply mx-auto;
+}
+/* Links (pasted from Roll20 or added via the toolbar) — underlined text so
+   they read as clickable; a linked image is left as-is. */
+.trpg-content a[href] {
+  @apply underline underline-offset-2;
+}
+.trpg-content a[href]:has(> img) {
+  @apply no-underline;
+}
 .trpg-content img.trpg-avatar {
   @apply inline-block w-7 h-7 align-middle mr-1.5 my-0;
   object-fit: cover;
