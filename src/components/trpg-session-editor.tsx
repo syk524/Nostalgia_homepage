@@ -223,15 +223,6 @@ const TrpgMessage = Node.create({
               .replace(/<div[^>]*\bclass="avatar"[^>]*>([\s\S]*?)<\/div>/g, (_match, inner) =>
                 inner.replace(/<img /, '<img class="trpg-avatar" ')
               )
-              // Speaker name + colon (`<span class="by">이름:</span>`) isn't
-              // reliably followed by a space in Roll20's own source — some
-              // message types have one, some run straight into the message
-              // text with none at all ("이름:재미 있어 보이네." reported
-              // directly). Normalizing to exactly one space here, replacing
-              // whatever whitespace (none, one, or more) actually followed
-              // the span, guarantees the gap regardless of what the source
-              // had.
-              .replace(/(<span class="by">[\s\S]*?<\/span>)\s*/g, '$1 ')
               .replace(
                 /<table([^>]*)>\s*<caption([^>]*)>([\s\S]*?)<\/caption>/g,
                 (_match, tableAttrs, captionAttrs, captionContent) =>
@@ -257,6 +248,25 @@ const TrpgMessage = Node.create({
                 (message as HTMLElement).style.borderTopColor = color
               }
               spacer.remove()
+            })
+
+            // Speaker name + colon (`<span class="by">이름:</span>`) isn't
+            // reliably followed by a space in Roll20's own source — some
+            // message types have one, some run straight into the message
+            // text with none at all ("이름:재미 있어 보이네." reported
+            // directly). Normalized to exactly one space after the span.
+            // A DOM pass, not a string regex on `<span class="by">` — a
+            // real copy from the browser adds its own inline style (and
+            // sometimes other attributes) to that span, so the exact-
+            // string pattern never matched a live paste, reported directly
+            // as "눌:내게…" still running together.
+            root.querySelectorAll('.by').forEach(by => {
+              const next = by.nextSibling
+              if (next && next.nodeType === 3) { // 3 = TEXT_NODE (`Node` here is Tiptap's, not the DOM's)
+                next.textContent = ' ' + (next.textContent || '').replace(/^[\s ]+/, '')
+              } else {
+                by.after(doc.createTextNode(' '))
+              }
             })
 
             // Roll20 centers desc/emote messages via its own external

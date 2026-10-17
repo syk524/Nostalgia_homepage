@@ -1249,6 +1249,16 @@ input[type="color"]::-moz-color-swatch {
      the page — landing who-knows-where instead of overlaid on their own
      black background bar. */
   position: relative;
+  /* Roll20's title cards (a black <a style="display:block"> per line)
+     carry negative side margins (e.g. -20px) calibrated to bleed over
+     Roll20's own wider message padding to the panel edge. Against our
+     narrower px-3 they overshot past the message box, reported directly
+     as black cards sticking out past the credit rows below them. Clipping
+     only the x-axis trims that overshoot at the message's own edge (so the
+     card fills it exactly, edge to edge) while leaving the vertical
+     negative margins free to close the gaps between stacked cards. Done
+     in CSS, not at paste time, so already-saved sessions are fixed too. */
+  overflow-x: clip;
 }
 /* Ending-credits label pairs (see the long comment on TrpgMessage's
    transformPastedHTML in trpg-session-editor.tsx) get rewritten at paste
@@ -1260,20 +1270,38 @@ input[type="color"]::-moz-color-swatch {
    themselves too), this is deliberately NOT trying to reproduce Roll20's
    exact overlay positioning. Ordinary flow, ordinary box model — nothing
    here can clip or bleed into a neighbor by construction. */
-/* max-w-[480px] + mx-auto — reported directly: at this app's own content
-   width (max-w-3xl, 768px — wider than Roll20's own narrow chat panel),
-   justify-between spread the label pair edge-to-edge across the WHOLE
-   768px row, far more dramatic than Roll20's original proportions. This
-   caps the row itself to a narrower column instead, so the label/value
-   pairing keeps Roll20's own relative spacing regardless of how wide the
-   surrounding page is. Safe to narrow without reopening the gray-margin
-   bug this bg-black used to single-handedly prevent — the parent message
-   itself is ALSO set to black now (TrpgMessage's transformPastedHTML,
-   reusing its existing `color` attribute), so the space this narrower
-   row no longer reaches is still black, not the message's own lighter
-   background peeking through. */
+/* Used to be justify-between capped at max-w-[480px] — still spread the
+   pair far wider than Roll20 does. The grid below anchors both labels to
+   the center line instead, independent of how wide the column is. The
+   parent message is also set to black at paste time (TrpgMessage's
+   transformPastedHTML, its `color` attribute), so no lighter background
+   shows around the row. */
 .trpg-content .trpg-credit-row {
-  @apply flex items-center justify-between gap-3 px-4 py-1.5 bg-black max-w-[480px] mx-auto;
+  @apply grid items-center px-4 py-1.5 bg-black;
+  /* Two equal columns split at the page's center line — Roll20 sets the
+     label/value pair as a tight couple just around center (label ending
+     a little left of it, value starting right at it), not spread to
+     opposite edges, reported directly with a side-by-side screenshot
+     against Roll20's own render. */
+  grid-template-columns: 1fr 1fr;
+  column-gap: 0.25rem;
+}
+/* Label column: right-anchored against the center line but its text
+   still left-aligned within a fixed min width, so a column of labels
+   (END 3 / KPC / PC) lines up on a shared left edge the way Roll20's do. */
+.trpg-content .trpg-credit-row > .trpg-credit-label:first-child {
+  @apply text-left;
+  justify-self: end;
+  min-width: 3.25rem;
+}
+.trpg-content .trpg-credit-row > .trpg-credit-label:nth-child(2) {
+  @apply text-left;
+  justify-self: start;
+}
+.trpg-content .trpg-credit-row > .trpg-credit-label:only-child {
+  grid-column: 1 / -1;
+  justify-self: center;
+  min-width: 0;
 }
 /* Kill the paragraph's own vertical margin inside a message row — with
    the row already carrying py-2, the child <p>'s default .trpg-content p
