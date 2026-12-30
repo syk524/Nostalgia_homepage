@@ -2,6 +2,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { Fragment, type CSSProperties } from 'react'
 import { ArrowLeft } from 'lucide-react'
+import { FadeInBackground } from '@/components/fade-in-background'
 import { DeleteCharacterPairButton } from '@/app/(main)/profile/[slug]/delete-button'
 import { CharacterPairHero } from '@/components/character-pair-hero'
 import { CharacterPairTimeline } from '@/components/character-pair-timeline'
@@ -223,23 +224,10 @@ export function CharacterPairDetail({
           {/* Full-bleed custom background — renders inside <main>, which already
               paints on top of the shared layout's decorative grid (a sibling
               earlier in the DOM), so this substitutes it with no changes needed
-              to layout.tsx. Nav sits above both via its own z-[60]. */}
+              to layout.tsx. Nav sits above both via its own z-[60]. Fades in
+              once loaded (fade-in-background.tsx). */}
           {activeProfile.background_url && (
-            <div className="fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-              {/* object-cover already matches whichever of width/height the
-                  viewport constrains (and stays centered, so resizing doesn't
-                  visibly shift it) — blur strength is user-selected 1-100%,
-                  mapped linearly onto a 0-40px radius; scale-105 hides the
-                  softened edge the blur pushes just past the image's bounds. */}
-              <Image
-                src={activeProfile.background_url}
-                alt=""
-                fill
-                sizes="100vw"
-                priority
-                className="object-cover scale-105"
-                style={{ filter: `blur(${(activeProfile.background_blur / 100) * 40}px)` }}
-              />
+            <FadeInBackground key={activeProfile.background_url} src={activeProfile.background_url} blur={activeProfile.background_blur}>
               {/* A flat color layer over the background, independent of
                   the blur above — lets an editor darken/tint a busy
                   background without also softening it. Skipped entirely
@@ -251,7 +239,7 @@ export function CharacterPairDetail({
                   style={{ backgroundColor: activeProfile.background_overlay_color, opacity: activeProfile.background_overlay_opacity / 100 }}
                 />
               )}
-            </div>
+            </FadeInBackground>
           )}
 
           {/* Same component/placement pattern as the TRPG session detail
