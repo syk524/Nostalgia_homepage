@@ -140,7 +140,7 @@
      yet) for the entire lifetime of the page, and nothing ever
      uncovers flat black. */
   :where([data-theme="illust"]) body {
-    background-image: url('/images/illust-theme-bg.webp');
+    background-image: var(--illust-bg-image);
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
@@ -838,6 +838,19 @@
 :where([data-theme="illust"]) .illust-page-bg.illust-page-bg-enter {
   animation: fade-in 0.2s ease-out both;
 }
+/* One shared source for every Illust backdrop (body, .illust-page-bg,
+   .illust-home-bg), so the browser downloads the illustration once.
+   The portrait file is the center 2:3 crop of the same artwork: at
+   viewports that narrow, `cover` + `center` never shows more than that. */
+:root { --illust-bg-image: url('/images/illust-theme-bg-1920.webp'); }
+@media (max-aspect-ratio: 2/3) {
+  :root { --illust-bg-image: url('/images/illust-theme-bg-portrait.webp'); }
+}
+.illust-home-bg {
+  background-image: var(--illust-bg-image);
+  background-size: cover;
+  background-position: center;
+}
 /* The home scene's own crisp illustration+gradient (draggable-home-
    scene.tsx) — reuses the shared fade-in keyframes but at its own
    slower pace and gentler easing, tuned separately from
@@ -852,7 +865,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background-image: url('/images/illust-theme-bg.webp');
+  background-image: var(--illust-bg-image);
   background-size: cover;
   background-position: center;
   filter: blur(6px);

@@ -4,7 +4,6 @@ import { useTheme } from '@/components/theme-provider'
 import Image from 'next/image'
 import { Settings as SettingsIcon, Link as LinkIcon } from 'lucide-react'
 import wordmark from '../../public/images/nostalgio-wordmark.webp'
-import illustThemeBg from '../../public/images/illust-theme-bg.webp'
 import xWidgetBg from '../../public/images/x-widget-bg.png'
 import { useDraggable } from '@/lib/use-draggable'
 import { Stickers } from '@/components/stickers'
@@ -497,14 +496,10 @@ export function DraggableHomeScene({ canEdit, isAdmin, userId, initialGalleryIma
               // while this one bridges the loading screen all the way to
               // the final, fully-detailed scene.
               <div className="absolute inset-0 illust-home-fade-in">
-                <Image
-                  src={illustThemeBg}
-                  alt=""
-                  fill
-                  priority
-                  sizes="100vw"
-                  className="object-cover"
-                />
+                {/* CSS background, not next/image: reuses the exact file body
+                    already loaded (--illust-bg-image, globals.css) instead
+                    of downloading a second, separately resized copy. */}
+                <div aria-hidden="true" className="absolute inset-0 illust-home-bg" />
                 {/* Top-down darkening so the nav (fixed, top-[3%], z-[60]
                     — nav.tsx) stays readable over a busy illustration
                     instead of competing with whatever's directly behind
