@@ -16,7 +16,7 @@ export type PostImage = {
   id: string
   post_id: string
   image_url: string
-  // A pre-shrunk (480px) copy of image_url, generated client-side at
+  // A pre-shrunk (640px wide) copy of image_url, generated client-side at
   // upload time (see uploadImages in lib/upload.ts) — the gallery grid
   // (gallery-grid.tsx) renders this directly, unoptimized, instead of
   // asking Vercel's Image Optimization to resize the full image down for

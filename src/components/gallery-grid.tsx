@@ -30,7 +30,7 @@ function PostCard({ post, dragHandle, onImageSettled }: { post: GalleryPost; dra
   const thumb = post.post_type === 'novel'
     ? sortedPages.find(p => p.is_thumbnail && p.image_url) ?? sortedPages.find(p => p.image_url)
     : [...(post.images ?? [])].sort((a, b) => a.position - b.position)[0]
-  // thumbnail_url — a pre-shrunk 480px copy generated at upload time (see
+  // thumbnail_url — a pre-shrunk 640px-wide copy generated at upload time (see
   // lib/upload.ts) — wins when it exists; falls back to the full
   // image_url for anything uploaded before that existed. unoptimized is
   // set exactly when thumbnail_url is actually used, since that file is

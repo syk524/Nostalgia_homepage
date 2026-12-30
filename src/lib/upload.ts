@@ -10,8 +10,11 @@ const WEBP_QUALITY = 0.85
 // Purely for gallery-grid thumbnails (see uploadImages' own comment) —
 // large enough to look crisp at the grid's own small card size, small
 // enough to keep file size (and therefore this feature's whole point)
-// low.
-const THUMBNAIL_MAX_DIMENSION = 480
+// low. A width, not a longest-side cap: grid cards are filled edge to
+// edge (object-cover), so a tall image capped by height ends up far
+// narrower than its card and looks blurry once stretched across it.
+// scripts/backfill-thumbnails.mjs uses the same width.
+const THUMBNAIL_WIDTH = 640
 
 function withExtension(name: string, ext: string) {
   return name.replace(/\.[^./]+$/, '') + '.' + ext
@@ -58,7 +61,7 @@ async function optimizeForUpload(file: File): Promise<File> {
 }
 
 // Same downscale-and-reencode approach as optimizeForUpload above, just to
-// a much smaller box — see uploadImages' own comment for why this exists
+// a much smaller width — see uploadImages' own comment for why this exists
 // as a second, separate file rather than just relying on the already-
 // optimized full image. Returns null (not the original file) on any
 // failure — a thumbnail is a pure bonus, so uploadImages treats a miss
@@ -69,7 +72,7 @@ async function makeThumbnail(file: File): Promise<File | null> {
 
   try {
     const bitmap = await createImageBitmap(file)
-    const scale = Math.min(1, THUMBNAIL_MAX_DIMENSION / Math.max(bitmap.width, bitmap.height))
+    const scale = Math.min(1, THUMBNAIL_WIDTH / bitmap.width)
     const width = Math.round(bitmap.width * scale)
     const height = Math.round(bitmap.height * scale)
 
