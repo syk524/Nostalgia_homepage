@@ -1,11 +1,11 @@
 import Link from 'next/link'
-import Image from 'next/image'
 import { ArrowLeft } from 'lucide-react'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { TrpgSessionView } from '@/components/trpg-session-editor'
 import { ParticleEffect } from '@/components/particle-effects'
 import { DeleteSessionButton } from './delete-session-button'
+import { FadeInBackground } from '@/components/fade-in-background'
 import { ScrollBounceLock } from '@/components/scroll-bounce-lock'
 import { NavIconColorSetter } from '@/components/nav-icon-color-setter'
 import type { TrpgSession } from '@/types/database'
@@ -38,19 +38,10 @@ export default async function TrpgSessionPage({ params }: { params: Promise<{ sl
           character-pair-detail.tsx's own: a fixed, full-viewport <img>
           with a CSS blur filter (not backdrop-filter), scale-105 to push
           the blur's softened edge outside the visible area, and the 1-100
-          stored blur strength mapped linearly onto a 0-40px radius. */}
+          stored blur strength mapped linearly onto a 0-40px radius.
+          Fades in once loaded (fade-in-background.tsx). */}
       {typedSession.background_url && (
-        <div className="fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-          <Image
-            src={typedSession.background_url}
-            alt=""
-            fill
-            sizes="100vw"
-            priority
-            className="object-cover scale-105"
-            style={{ filter: `blur(${(typedSession.background_blur / 100) * 40}px)` }}
-          />
-        </div>
+        <FadeInBackground key={typedSession.background_url} src={typedSession.background_url} blur={typedSession.background_blur} />
       )}
 
       {/* Optional ambient overlay (rain, more to come — see
